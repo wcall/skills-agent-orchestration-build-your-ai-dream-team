@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Onboarding",
+      "owner": "Mona Patel",
+      "status": "On track",
+      "recentActivity": "Published the updated local setup guide yesterday.",
+      "priority": "High"
+    },
+    {
+      "name": "Design System Refresh",
+      "owner": "Jordan Lee",
+      "status": "In progress",
+      "recentActivity": "Reviewed the new accessible button and form patterns.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Usage Insights",
+      "owner": "Casey Morgan",
+      "status": "At risk",
+      "recentActivity": "Waiting for the analytics export needed for the next milestone.",
+      "priority": "Critical"
+    },
+    {
+      "name": "Mobile Release",
+      "owner": "Avery Chen",
+      "status": "Planning",
+      "recentActivity": "Defined the first release scope with the mobile working group.",
+      "priority": "Low"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow">Team overview</p>
+          <h1>Project Pulse</h1>
+          <p class="dashboard-intro">A quick, shared view of active work, ownership, and what needs attention.</p>
+        </div>
+        <div class="dashboard-meta" aria-live="polite">
+          <p id="project-count">Loading projects…</p>
+        </div>
+      </header>
+
+      <section aria-labelledby="projects-heading">
+        <h2 id="projects-heading">Projects</h2>
+        <div id="projects" class="project-grid" aria-live="polite" aria-busy="true">
+          <p class="empty-state">Loading project updates…</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        const projectsContainer = document.getElementById("projects");
+        const projectCount = document.getElementById("project-count");
+        const requiredFields = ["name", "owner", "status", "recentActivity", "priority"];
+
+        function setMessage(message, className) {
+          projectsContainer.className = className;
+          projectsContainer.replaceChildren();
+          const messageElement = document.createElement("p");
+          messageElement.className = className;
+          messageElement.setAttribute("role", "status");
+          messageElement.textContent = message;
+          projectsContainer.appendChild(messageElement);
+          projectCount.textContent = "No project data";
+          projectsContainer.setAttribute("aria-busy", "false");
+        }
+
+        function textElement(tagName, className, text) {
+          const element = document.createElement(tagName);
+          element.className = className;
+          element.textContent = text;
+          return element;
+        }
+
+        function createCard(project) {
+          const card = document.createElement("article");
+          card.className = "project-card";
+
+          const header = document.createElement("header");
+          header.className = "project-card__top";
+          const titleGroup = document.createElement("div");
+          titleGroup.appendChild(textElement("h2", "", project.name));
+          titleGroup.appendChild(textElement("p", "project-owner", "Owner: " + project.owner));
+          header.appendChild(titleGroup);
+
+          const status = textElement("span", "status-badge", project.status);
+          status.dataset.status = project.status.toLowerCase();
+          status.setAttribute("aria-label", "Status: " + project.status);
+          header.appendChild(status);
+          card.appendChild(header);
+
+          const details = document.createElement("dl");
+          details.className = "project-card__details";
+          const activityLabel = textElement("dt", "", "Recent activity");
+          const activity = textElement("dd", "project-card__activity", project.recentActivity);
+          const priorityLabel = textElement("dt", "", "Priority");
+          const priority = textElement("dd", "priority-badge", project.priority);
+          priority.dataset.priority = project.priority.toLowerCase();
+          details.append(activityLabel, activity, priorityLabel, priority);
+          card.appendChild(details);
+          return card;
+        }
+
+        function renderProjects(projects) {
+          projectsContainer.className = "project-grid";
+          projectsContainer.replaceChildren();
+          projects.forEach(function (project) {
+            projectsContainer.appendChild(createCard(project));
+          });
+          projectCount.textContent = projects.length + (projects.length === 1 ? " project" : " projects");
+          projectsContainer.setAttribute("aria-busy", "false");
+        }
+
+        fetch("project-data.json")
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error("Project data could not be loaded.");
+            }
+            return response.json();
+          })
+          .then(function (data) {
+            if (!data || !Array.isArray(data.projects)) {
+              throw new Error("Project data is not in the expected format.");
+            }
+            const validProjects = data.projects.filter(function (project) {
+              return project && requiredFields.every(function (field) {
+                return typeof project[field] === "string" && project[field].trim() !== "";
+              });
+            });
+            if (data.projects.length === 0) {
+              setMessage("There are currently no projects to display.", "empty-state");
+            } else if (validProjects.length !== data.projects.length) {
+              setMessage("Project updates are unavailable because some records are incomplete.", "error-state");
+            } else {
+              renderProjects(validProjects);
+            }
+          })
+          .catch(function (error) {
+            setMessage("Project updates are unavailable right now. Please try again later.", "error-state");
+            console.error(error);
+          });
+      }());
+    </script>
+  </body>
+</html>
